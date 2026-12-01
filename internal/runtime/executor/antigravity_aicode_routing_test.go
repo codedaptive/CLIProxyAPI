@@ -3490,6 +3490,8 @@ func TestAntigravity403FallbackHonorsAICodeEnabledCreditsFilterE2E(t *testing.T)
 }
 
 func TestAntigravity403FallbackHonorsOverrideAICodeEnabledCreditsEmptyE2E(t *testing.T) {
+	resetAntigravityCreditsRetryState()
+	t.Cleanup(resetAntigravityCreditsRetryState)
 	resetAntigravityAICodeCaches()
 	t.Cleanup(resetAntigravityAICodeCaches)
 	t.Setenv("USE_AICODE", "")
@@ -3576,6 +3578,8 @@ func TestAntigravity403FallbackHonorsOverrideAICodeEnabledCreditsEmptyE2E(t *tes
 			"expired":       time.Now().Add(time.Hour).Format(time.RFC3339),
 		},
 	}
+	cliproxyauth.EvictAntigravityCreditsHint(auth.ID)
+	t.Cleanup(func() { cliproxyauth.EvictAntigravityCreditsHint(auth.ID) })
 	ctx := context.WithValue(context.Background(), "cliproxy.roundtripper", http.RoundTripper(rt))
 	paidCtx := cliproxyauth.WithAntigravityCredits(ctx)
 
@@ -3592,6 +3596,12 @@ func TestAntigravity403FallbackHonorsOverrideAICodeEnabledCreditsEmptyE2E(t *tes
 	if !errors.As(errExec, &refusal) || refusal.StatusCode() != http.StatusForbidden || errExec.Error() != denial {
 		t.Errorf("first Execute() error = %v, want original 403 denial", errExec)
 	}
+	// The quota probe runs asynchronously; wait before counting its request.
+	stateValue, ok := antigravityCreditsHintRefreshByID.Load(antigravityCreditsRefreshKey(auth))
+	if !ok {
+		t.Fatal("expected credits refresh state")
+	}
+	waitForAntigravityCreditsRefresh(t, stateValue.(*antigravityCreditsHintRefreshState))
 	if totalCalls.Load() != 3 || v1AlphaCalls.Load() != 1 || v1InternalCalls.Load() != 0 {
 		t.Errorf("calls total=%d v1alpha=%d v1internal=%d, want 3/1/0 (token, quota, denial)", totalCalls.Load(), v1AlphaCalls.Load(), v1InternalCalls.Load())
 	}
