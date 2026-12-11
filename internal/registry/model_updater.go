@@ -201,6 +201,9 @@ func loadModelsFromBytes(data []byte, source string) error {
 	if err := validateModelsCatalog(&parsed); err != nil {
 		return fmt.Errorf("%s: validate models catalog: %w", source, err)
 	}
+	if err := bridgeAstra63Catalog(&parsed); err != nil {
+		return fmt.Errorf("%s: bridge Astra 6.3 catalog: %w", source, err)
+	}
 
 	modelsCatalogStore.mu.Lock()
 	modelsCatalogStore.data = &parsed

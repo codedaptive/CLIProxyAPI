@@ -617,6 +617,16 @@ func parseSuffixToConfig(rawSuffix, provider, model string) ThinkingConfig {
 	if level, ok := ParseLevelSuffix(rawSuffix); ok {
 		return ThinkingConfig{Mode: ModeLevel, Level: level}
 	}
+	// Codex publishes additional model-specific effort names (for example
+	// Astra 6.3's ultra and persistent). Keep them scoped to the live catalog
+	// rather than teaching every provider that these are universal levels.
+	if provider == "" || provider == "codex" || provider == "openai-response" {
+		level := strings.ToLower(strings.TrimSpace(rawSuffix))
+		base := ParseSuffix(model).ModelName
+		if HasLevel(registry.CodexClientModelThinkingLevels(base), level) {
+			return ThinkingConfig{Mode: ModeLevel, Level: ThinkingLevel(level)}
+		}
+	}
 
 	// 3. Try numeric parsing
 	if budget, ok := ParseNumericSuffix(rawSuffix); ok {

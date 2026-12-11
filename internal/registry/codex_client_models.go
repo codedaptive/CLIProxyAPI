@@ -85,6 +85,16 @@ func CodexClientModelThinkingLevels(slug string) []string {
 }
 
 func loadCodexClientModelsFromBytes(data []byte, source string) (bool, error) {
+	// Validate the input before augmentation so a broken upstream catalog cannot
+	// be repaired accidentally and replace the last known good snapshot.
+	if err := ValidateCodexClientModelsJSON(data); err != nil {
+		return false, fmt.Errorf("%s: %w", source, err)
+	}
+	var errBridge error
+	data, errBridge = bridgeAstra63ClientCatalog(data)
+	if errBridge != nil {
+		return false, fmt.Errorf("%s: bridge Astra 6.3 catalog: %w", source, errBridge)
+	}
 	responsesLiteMap, thinkingLevelsMap, err := parseAndValidateCodexClientModelsJSON(data)
 	if err != nil {
 		return false, fmt.Errorf("%s: %w", source, err)
