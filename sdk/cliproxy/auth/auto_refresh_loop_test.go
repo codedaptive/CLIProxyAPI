@@ -42,7 +42,7 @@ func setRefreshLeadFactory(t *testing.T, provider string, factory func() *time.D
 
 func TestClaudeSignInDeadline(t *testing.T) {
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	deadline := now.Add(72 * time.Hour)
+	deadline := now.Add(7 * 24 * time.Hour)
 	auth := &Auth{Provider: "claude", RenewalVerified: true, Metadata: map[string]any{"refresh_token_expires_at": deadline.Format(time.RFC3339)}}
 	if got := auth.RenewalStateAt(now.Add(-time.Second)); got != RenewalStateRenewalVerified {
 		t.Fatalf("early warning: %s", got)

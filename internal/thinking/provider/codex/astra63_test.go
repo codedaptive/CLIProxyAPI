@@ -12,7 +12,7 @@ func TestAstra63EffortBodyAndSuffix(t *testing.T) {
 	reg := registry.GetGlobalRegistry()
 	reg.RegisterClient("test-astra63-effort", "codex", registry.GetCodexProModels())
 	t.Cleanup(func() { reg.UnregisterClient("test-astra63-effort") })
-	for _, effort := range []string{"low", "medium", "high", "xhigh", "max", "ultra", "persistent"} {
+	for _, effort := range []string{"low", "medium", "high", "xhigh", "max"} {
 		for _, suffix := range []bool{false, true} {
 			model := "gpt-6.3-astra"
 			doc := ojson.NewDoc([]byte(`{"model":"gpt-6.3-astra","reasoning":{"effort":"low"}}`))

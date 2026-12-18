@@ -1604,7 +1604,7 @@ func ParseClaudeRefreshTokenExpiry(raw string) (time.Time, bool) {
 
 func (a *Auth) claudeSignInDue(now time.Time) (time.Time, bool) {
 	expiry, ok := a.ClaudeRefreshTokenExpiry()
-	return expiry, ok && !a.Disabled && a.Status != StatusDisabled && !a.RequiresSignIn && !expiry.After(now.Add(72*time.Hour))
+	return expiry, ok && !a.Disabled && a.Status != StatusDisabled && !a.RequiresSignIn && !expiry.After(now.Add(7*24*time.Hour))
 }
 
 // RenewalStateAt returns the structured renewal lifecycle state at the given time.
